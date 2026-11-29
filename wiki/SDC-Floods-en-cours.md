@@ -37,6 +37,8 @@ L'onglet **Floods**, à côté de **Carte** dans le menu d'alliance, lit les suj
 - **Unités** — le nombre d'unités envoyées.
 - **TdC de la cible (estimé)** — le terrain de la cible avant et après chaque flood. Toolzzz enchaîne tous les floods de l'alliance sur une même cible par ordre d'arrivée, en partant du terrain relevé au lancement du premier : chaque flood prend son nombre d'unités, dans la limite de 20 % du terrain qu'il reste à la cible.
 
+Les attaques d'un même lanceur sur une même cible qui arrivent à la suite, comme un flood optimisé, tiennent sur **une seule ligne** : première et dernière arrivée, nombre d'attaques, unités au total et terrain de la cible avant la première et après la dernière. Un clic sur la ligne affiche le détail de chaque attaque. Le groupe est coupé dès qu'une attaque d'un autre membre arrive sur la cible entre deux d'entre elles, pour garder l'ordre d'arrivée, ou quand plus de 20 secondes séparent deux arrivées. Sur téléphone, chaque flood s'affiche en petite fiche de trois lignes plutôt qu'en colonnes.
+
 Le tableau est chargé à l'ouverture de l'onglet. Le bouton **Actualiser** le recharge. Toolzzz ne rouvre que les sujets qui ont reçu un message depuis sa dernière lecture, ce qui garde le chargement rapide même quand la section grossit. Les anciens sujets au pseudo du lanceur (Toolzzz 3.19 et avant) restent lus.
 
 ## Dans les lanceurs de flood

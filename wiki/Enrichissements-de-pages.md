@@ -112,5 +112,6 @@ C'est l'une des pages les plus enrichies par Toolzzz.
 
 > ![Tooltip enrichi sur le bandeau de ressources](assets/wiki/custom-tooltip-boite-infos.png)
 
+- **Heure du jeu** en tête du bandeau de ressources, à la seconde près : l'heure du serveur, celle que donnent les messages du forum, sans avoir à poster un message pour la connaître puis lancer un minuteur. Toolzzz la mesure auprès du serveur (quelques secondes au premier affichage, puis toutes les 15 minutes) ; le survol indique sa précision, généralement quelques dizaines de millisecondes, et l'écart de ton ordinateur. Un clic la resynchronise.
 - **Toast "Toolzzz mis à jour"** au premier chargement après une mise à jour de version.
 - **Initialisation locale française** : moment.js, numeral.js, Highcharts, datepicker, sorts DataTables — tous les outils intégrés affichent les nombres et dates au format FR.
