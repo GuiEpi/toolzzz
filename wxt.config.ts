@@ -104,6 +104,7 @@ export default defineConfig({
           "js/class/SimulationChasse.js",
           "js/class/TroupesDehors.js",
           "js/class/FloodPartage.js",
+          "js/class/HorlogeJeu.js",
           "js/boite/ComptePlus.js",
           "js/boite/Radar.js",
           "js/boite/Dock.js",

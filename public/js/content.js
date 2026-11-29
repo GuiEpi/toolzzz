@@ -512,6 +512,8 @@ const DATEPICKER_OPTION = {
       // Boite radar
       let boiteRadar = new BoiteRadar();
       boiteRadar.afficher();
+      // heure du serveur, à la seconde, sous le pseudo dans la boîte d'infos
+      HorlogeJeu.afficher();
 
       // Floods lancés mais pas encore notés sur le forum (page quittée pendant
       // l'attente du groupe, ou erreur réseau) : publiés dès la page suivante,
