@@ -1448,3 +1448,77 @@ center > div > #tabMembresAlliance {
 #o_floodsListe th {
   padding: 2px 6px;
 }
+/* Téléphone (même seuil que le jeu) : chaque flood devient une petite fiche
+ * de trois lignes au lieu de six colonnes trop serrées :
+ *   21h36m16s → 21h36m20s (4 attaques)        14m 54s
+ *   Cygnus → Shaka                         57 357 u.
+ *   TdC 104 989 → 46 632
+ */
+@media screen and (max-width: 41em) {
+  #o_floodsListe,
+  #o_floodsListe tbody {
+    display: block;
+  }
+  #o_floodsListe thead {
+    display: none;
+  }
+  #o_floodsListe tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "arrivee arrivee dans"
+      "lanceur cible unites"
+      "tdc tdc tdc";
+    align-items: baseline;
+    padding: 4px 2px;
+    border-bottom: 1px dashed color-mix(in srgb, currentColor 35%, transparent);
+    text-align: left;
+  }
+  #o_floodsListe td {
+    padding: 1px 4px;
+  }
+  /* lignes sans fiche (total, aucun flood) : toute la largeur */
+  #o_floodsListe td[colspan] {
+    grid-column: 1 / -1;
+  }
+  #o_floodsListe .o_fArrivee {
+    grid-area: arrivee;
+  }
+  #o_floodsListe .o_fDans {
+    grid-area: dans;
+    text-align: right;
+    white-space: nowrap;
+  }
+  #o_floodsListe .o_fLanceur {
+    grid-area: lanceur;
+    padding-right: 0;
+  }
+  #o_floodsListe .o_fCible {
+    grid-area: cible;
+  }
+  #o_floodsListe .o_fCible::before {
+    content: "→ ";
+  }
+  #o_floodsListe .o_fUnites {
+    grid-area: unites;
+    white-space: nowrap;
+  }
+  #o_floodsListe .o_fUnites::after {
+    content: " u.";
+  }
+  #o_floodsListe .o_fTdc {
+    grid-area: tdc;
+    text-align: left;
+  }
+  #o_floodsListe .o_fTdc::before {
+    content: "TdC ";
+  }
+}
+
+/* Heure du jeu, sous le pseudo de la boîte d'infos : séparée du contenu par un trait */
+#o_horlogeJeu {
+  padding: 3px 0;
+  margin: 0 8px 3px;
+  /* même trait que les séparateurs hr.o_*Separ, sans rendre le texte pâle */
+  border-bottom: 1px dashed color-mix(in srgb, currentColor 35%, transparent);
+}
