@@ -344,8 +344,12 @@ class PageArmee {
   plus() {
     // Affiche les fléches de deplacement des unités
     $(".simulateur td").each((i, elt) => {
-      if (/^[0-9,]+$/.test($(elt).text().replace(/ /g, ""))) {
-        let info = $(elt).find("span").attr("id").replace(/\(|\)/g, "");
+      // seules les cellules d'unités portent l'id du jeu (nombre,'unite',lieu) :
+      // une autre cellule chiffrée ne doit pas arrêter la page (les tableaux
+      // des attaques en cours sont affichés après)
+      let id = $(elt).find("span").attr("id") || "";
+      if (id.includes(",") && /^[0-9,]+$/.test($(elt).text().replace(/ /g, ""))) {
+        let info = id.replace(/\(|\)/g, "");
         let nbUnit = info.split(",")[0],
           nomUnit = info.split(",")[1].replace(/\'/g, ""),
           lieuDep = info.split(",")[2];
