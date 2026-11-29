@@ -1141,7 +1141,9 @@ class BoiteCombat extends Boite {
         idLink = $page.find("a[href^='commerce.php?ID=']").attr("href") || "",
         idMatch = idLink.match(/\d+/);
       return {
-        pseudo,
+        // pseudo écrit par le jeu : celui saisi a pu différer par la casse,
+        // et les lignes d'attaque du jeu portent celui-ci
+        pseudo: $page.find("center > h2").first().text().trim() || pseudo,
         id: idMatch ? parseInt(idMatch[0]) : 0,
         terrain: numeral($page.find(".tableau_score tr:eq(1) td:eq(1)").text()).value() || 0,
         type: "profil",

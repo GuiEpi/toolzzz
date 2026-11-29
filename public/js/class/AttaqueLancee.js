@@ -84,7 +84,7 @@ class AttaqueLancee {
         terrainCible: null,
       },
       precedente = liste
-        .filter((a) => a.cible == cible && a.terrainCible != null)
+        .filter((a) => AttaqueLancee.memeCible(a.cible, cible) && a.terrainCible != null)
         .sort((a, b) => a.lancee - b.lancee)
         .pop();
     capture.terrainDepart = precedente
@@ -95,9 +95,13 @@ class AttaqueLancee {
     AttaqueLancee.estimerTerrain(capture, capture.terrainDepart);
     if (options.html) {
       let ligne = AttaqueLancee.extraireLignes(Utils.parseHtml(options.html))
-        .filter((l) => l.cible == cible)
+        .filter((l) => AttaqueLancee.memeCible(l.cible, cible))
         .pop();
       if (ligne) {
+        // le pseudo tel que le jeu l'écrit : celui saisi a pu différer par
+        // la casse (le profil s'ouvre quand même), la liaison et le sujet
+        // du forum se font sur celui du jeu
+        capture.cible = ligne.cible;
         capture.id = ligne.id;
         capture.arrivee = ligne.arrivee.valueOf();
         AttaqueLancee.noterDehors(capture);
@@ -145,6 +149,13 @@ class AttaqueLancee {
     return lignes.sort((a, b) => a.id - b.id);
   }
   /**
+   * Même joueur, sans tenir compte de la casse : le jeu ouvre un profil ou
+   * lance une attaque quelle que soit la casse du pseudo saisi.
+   */
+  static memeCible(a, b) {
+    return !!a && !!b && a.trim().toLowerCase() == b.trim().toLowerCase();
+  }
+  /**
    * Lie les captures encore orphelines aux lignes affichées : pour une cible
    * donnée, les N captures les plus récentes correspondent aux N lignes aux
    * ids les plus élevés qui ne sont pas déjà liées.
@@ -156,20 +167,27 @@ class AttaqueLancee {
   static lier(liste, lignes) {
     let modifie = false,
       idsLies = liste.filter((a) => a.id).map((a) => a.id);
-    new Set(liste.filter((a) => !a.id).map((a) => a.cible)).forEach((cible) => {
-      let captures = liste
-          .filter((a) => !a.id && a.cible == cible)
-          .sort((a, b) => a.lancee - b.lancee),
-        candidates = lignes.filter((l) => l.cible == cible && idsLies.indexOf(l.id) == -1),
-        nb = Math.min(captures.length, candidates.length);
-      captures.slice(-nb).forEach((capture, i) => {
-        let ligne = candidates[candidates.length - nb + i];
-        capture.id = ligne.id;
-        capture.arrivee = ligne.arrivee.valueOf();
-        AttaqueLancee.noterDehors(capture);
-        modifie = true;
-      });
-    });
+    new Set(liste.filter((a) => !a.id).map((a) => String(a.cible).toLowerCase())).forEach(
+      (cible) => {
+        let captures = liste
+            .filter((a) => !a.id && AttaqueLancee.memeCible(a.cible, cible))
+            .sort((a, b) => a.lancee - b.lancee),
+          candidates = lignes.filter(
+            (l) => AttaqueLancee.memeCible(l.cible, cible) && idsLies.indexOf(l.id) == -1,
+          ),
+          nb = Math.min(captures.length, candidates.length);
+        // slice(-0) rendrait toutes les captures, sans ligne à leur associer
+        if (!nb) return;
+        captures.slice(-nb).forEach((capture, i) => {
+          let ligne = candidates[candidates.length - nb + i];
+          capture.cible = ligne.cible;
+          capture.id = ligne.id;
+          capture.arrivee = ligne.arrivee.valueOf();
+          AttaqueLancee.noterDehors(capture);
+          modifie = true;
+        });
+      },
+    );
     return modifie;
   }
   /**
