@@ -1517,8 +1517,21 @@ center > div > #tabMembresAlliance {
 
 /* Heure du jeu, sous le pseudo de la boîte d'infos : séparée du contenu par un trait */
 #o_horlogeJeu {
-  padding: 3px 0;
+  /* hauteur fixe : 14 + 2×2 (padding) + 1 (trait) + 3 (marge) = 22px,
+   * reportée telle quelle sur la boîte du dessous */
+  height: 14px;
+  line-height: 14px;
+  padding: 2px 0;
   margin: 0 8px 3px;
+  overflow: hidden;
+  white-space: nowrap;
   /* même trait que les séparateurs hr.o_*Separ, sans rendre le texte pâle */
   border-bottom: 1px dashed color-mix(in srgb, currentColor 35%, transparent);
+}
+/* Le jeu place la boîte d'infos et la boîte Compte+ (ou Toolzzz) à des
+ * hauteurs fixes (top: 20px et 200px, sur ordinateur comme sur téléphone) :
+ * l'horloge allonge la première, la seconde descend d'autant pour ne pas
+ * être chevauchée. margin-top s'ajoute au top du jeu, quel qu'il soit. */
+body:has(#o_horlogeJeu) #boiteComptePlus {
+  margin-top: 22px;
 }
