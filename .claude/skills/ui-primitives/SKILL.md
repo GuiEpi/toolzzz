@@ -185,6 +185,20 @@ $("#o_<feature>").DataTable({ bInfo: false, dom: "Bfrtip", buttons: ["copyHtml5"
 
 Toujours fournir des `language` traduits FR (cf. exemple existant). DataTables est déjà bundlé.
 
+### Tableaux sur téléphone : passer en fiches
+
+Au-delà de 4 colonnes, un tableau injecté dans une page devient illisible sur téléphone (colonnes écrasées, mots coupés). Ne pas le réécrire en JS ni détecter le mobile : garder le `<table>` et le **reformer en fiches par CSS**, sous `@media screen and (max-width: 41em)`, le seuil que le CSS du jeu (`design7.css`) utilise pour le téléphone. Référence : `#o_floodsListe` (onglet Floods, `PageFloods._afficherTableau` + `outiiil.css`).
+
+1. Une classe par colonne sur chaque `<td>` (`o_fArrivee`, `o_fDans`…), posée dans le JS qui génère les lignes.
+2. Dans la media query : `table, tbody { display: block }`, `thead { display: none }`, et chaque `tr` en `display: grid` avec des `grid-template-areas` (2 ou 3 lignes par fiche : l'info clé et le compte à rebours en haut, le reste dessous). Chaque classe de colonne reçoit son `grid-area`.
+3. Les en-têtes masqués sont remplacés par des libellés courts en `::before` / `::after` (« → » entre lanceur et cible, « u. », « TdC »). Uniquement dans la media query : sur ordinateur, l'en-tête reste.
+4. `td[colspan] { grid-column: 1 / -1 }` pour les lignes de total ou de message vide, et un trait léger entre les fiches (`border-bottom: 1px dashed color-mix(in srgb, currentColor 35%, transparent)`, le même que les `hr.o_*Separ`).
+5. Lignes masquées/dépliées par jQuery (`toggle`, `show`) : rien à prévoir. Le `display: none` inline gagne sur la feuille, et `show()` retire l'inline, ce qui rend le `display: grid` de la media query.
+
+Raccourcir aussi le contenu, sur toutes les tailles : pas de date pour une heure du jour (`HH[h]mm[m]ss[s]`, la date seulement si ce n'est pas aujourd'hui), totaux plutôt que lignes répétées (lignes groupées dépliables). Ces deux mesures allègent aussi le tableau sur ordinateur.
+
+Les boîtes flottantes (`.o_content`) ont leur propre règle mobile (`@media (max-width: 768px)` dans `outiiil.css` : pleine largeur, marges 10px) : ce qui précède vise les tableaux injectés **dans les pages** du jeu.
+
 ## Boutons
 
 - `<button>` plain — pour les actions secondaires inline (cf. calculatrice)
