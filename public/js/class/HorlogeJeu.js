@@ -27,6 +27,8 @@ const MESURES_HORLOGE_JEU = 8;
 // fichier statique du jeu interrogé (HEAD : rien n'est téléchargé, aucune
 // page du jeu n'est exécutée)
 const URL_HORLOGE_JEU = "/images/icone/horloge.png";
+// espace minimal (px) entre la boîte d'infos et la boîte du dessous
+const ECART_BOITES_HORLOGE = 4;
 
 class HorlogeJeu {
   /**
@@ -126,12 +128,53 @@ class HorlogeJeu {
   static _placer(texte, titre) {
     let $contenu = $("#boiteInfo .contenu_boite_info");
     if (!$contenu.length) return false;
-    if (!$("#o_horlogeJeu").length)
+    if (!$("#o_horlogeJeu").length) {
       $contenu.prepend(
-        `<div id="o_horlogeJeu" class="centre cursor">Heure du jeu : <span class="gras"></span></div>`,
+        `<div id="o_horlogeJeu" class="centre cursor"><span class="gras"></span></div>`,
       );
+      HorlogeJeu._suivre($contenu[0]);
+    }
     $("#o_horlogeJeu").attr("title", titre).find("span").text(texte);
     return true;
+  }
+  /**
+   * Suit la hauteur du contenu de la boîte d'infos pour que la boîte en
+   * dessous (Toolzzz ou Compte+) ne la chevauche pas. Les deux boîtes sont
+   * placées à une hauteur fixe par le jeu, et l'écart entre elles change d'un
+   * téléphone à l'autre (bandeau de pub, taille du texte, message en attente) :
+   * on mesure plutôt qu'on suppose.
+   *
+   * @private
+   */
+  static _suivre(contenu) {
+    if (!HorlogeJeu._observateur) {
+      HorlogeJeu._observateur = new ResizeObserver(() => HorlogeJeu._decaler());
+      $(window).on("resize", () => HorlogeJeu._decaler());
+    }
+    // la boîte Ponte remplace le contenu : on suit le nouveau
+    HorlogeJeu._observateur.disconnect();
+    HorlogeJeu._observateur.observe(contenu);
+    HorlogeJeu._decaler();
+  }
+  /**
+   * Descend la boîte sous la boîte d'infos de ce qu'il faut pour laisser
+   * ECART_BOITES_HORLOGE px entre les deux, et pas plus.
+   *
+   * @private
+   */
+  static _decaler() {
+    let contenu = $("#boiteInfo .contenu_boite_info")[0],
+      boite = document.getElementById("boiteComptePlus");
+    // boîte d'infos cachée (menu replié sur téléphone) : rien à mesurer, le
+    // suivi de taille rappelle quand elle s'affiche
+    if (!contenu || !boite || !contenu.offsetHeight) return;
+    boite.style.marginTop = "";
+    let ecart = Math.ceil(
+      contenu.getBoundingClientRect().bottom +
+        ECART_BOITES_HORLOGE -
+        boite.getBoundingClientRect().top,
+    );
+    if (ecart > 0) boite.style.marginTop = ecart + "px";
   }
   /**
    * Affiche l'horloge sous le titre de la boîte d'infos (pseudo), mise à jour
@@ -142,7 +185,7 @@ class HorlogeJeu {
       minuterie = null,
       enCours = false,
       texte = "…",
-      titre = "Synchronisation avec le serveur…",
+      titre = "Heure du jeu : synchronisation avec le serveur…",
       tic = () => {
         let ms = HorlogeJeu.maintenant(m);
         texte = HorlogeJeu.format(ms);
@@ -157,19 +200,19 @@ class HorlogeJeu {
         enCours = true;
         clearTimeout(minuterie);
         let memo = !forcer && HorlogeJeu.memorise();
-        titre = "Synchronisation avec le serveur…";
+        titre = "Heure du jeu : synchronisation avec le serveur…";
         HorlogeJeu._placer(texte, titre);
         Promise.resolve(memo || HorlogeJeu.synchroniser())
           .finally(() => (enCours = false))
           .then(
             (r) => {
               m = r;
-              titre = `Heure du serveur, à ±${m.marge} ms près (ton PC a ${HorlogeJeu.decalage(m.ecart)}). Clic : resynchroniser.`;
+              titre = `Heure du jeu, à ±${m.marge} ms près (ton PC a ${HorlogeJeu.decalage(m.ecart)}). Clic : resynchroniser.`;
               tic();
             },
             () => {
-              texte = "indisponible";
-              titre = "Le serveur n'a pas donné son heure. Clic : réessayer.";
+              texte = "Heure indisponible";
+              titre = "Heure du jeu : le serveur n'a pas donné son heure. Clic : réessayer.";
               HorlogeJeu._placer(texte, titre);
             },
           );
