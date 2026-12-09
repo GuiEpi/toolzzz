@@ -373,9 +373,11 @@ class PageAttaquer {
         $("#o_simulationFlood tr:eq(" + (i + 2) + ") td:eq(3)").text(numeral(tdcAtt).format());
         $("#o_simulationFlood tr:eq(" + (i + 2) + ") td:eq(4)").text(numeral(tdcCible).format());
       }
-      // supprime les attaques en trop si besoin
-      for (let i = simulation.length; i < $("#o_simulationFlood tr").length - 3; i++)
-        this.supprimerAttaque();
+      // supprime les attaques en trop si besoin. Le nombre de lignes est relu à
+      // chaque tour : l'ancienne boucle avançait son compteur pendant que les
+      // lignes diminuaient et en laissait la moitié (lignes sans attaque, dont
+      // la case Supp. perdait le reste de l'armée)
+      while ($("input[id^='o_attaque']").length > simulation.length - 1) this.supprimerAttaque();
     }
   }
   /**

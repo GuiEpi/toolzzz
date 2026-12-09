@@ -785,7 +785,10 @@ class Armee {
         break;
     }
     // Placement de toute les unités si il en reste
-    if (indSupp != -1 && data.unite > 0) this._floods[indSupp] += data.unite;
+    // (sur la dernière attaque si la ligne cochée n'en a pas : sinon le reste
+    // s'ajoutait à rien et restait à la maison)
+    if (indSupp != -1 && data.unite > 0 && this._floods.length > 1)
+      this._floods[Math.min(Number(indSupp), this._floods.length - 1)] += data.unite;
     // des qu'on simule on prepare la repartition des unités pour le lancement
     this.repartirUniteFlood();
     return this._floods;
