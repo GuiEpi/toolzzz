@@ -44,6 +44,8 @@
   line-height: 17px;
   position: relative;
   pointer-events: all !important;
+  /* un clic sur le toast le ferme (content.js) */
+  cursor: pointer;
   background-color: #444444;
   color: white;
 }

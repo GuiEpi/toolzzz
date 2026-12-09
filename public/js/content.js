@@ -360,6 +360,13 @@ const TOAST_INFO = {
   position: { top: 30, right: 100 },
   icon: "info",
 };
+// Un clic n'importe où sur un toast le ferme, pas seulement sur la croix
+// (trop petite au doigt). Un lien s'ouvre normalement et ferme le toast
+// (rien n'empêche sa navigation) ; un bouton ou un champ garde son rôle.
+$(document).on("click", ".jq-toast-single", (e) => {
+  if ($(e.target).closest("button, input, .close-jq-toast-single").length) return;
+  $(e.currentTarget).find(".close-jq-toast-single").trigger("click");
+});
 const EVOLUTION = [...CONSTRUCTION, ...RECHERCHE, "Nourriture", "Materiaux"];
 const EFFET = [
   "",
