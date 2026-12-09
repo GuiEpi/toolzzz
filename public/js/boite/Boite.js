@@ -82,8 +82,8 @@ class Boite {
   }
   /**
    * Replace la boîte dans la fenêtre pour que son titre et sa croix de
-   * fermeture restent atteignables. Sur téléphone, une boîte plus haute que
-   * l'écran défile à l'intérieur (outiiil.css), elle est donc collée en haut.
+   * fermeture restent atteignables. Une boîte plus haute que l'écran est
+   * collée en haut.
    *
    * @static
    * @method garderVisible
