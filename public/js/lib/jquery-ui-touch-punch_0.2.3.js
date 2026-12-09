@@ -139,6 +139,31 @@
   };
 
   /**
+   * Toolzzz patch: handle touchcancel (missing upstream).
+   * When the browser cancels a touch (scroll, long press, system gesture),
+   * no touchend comes: touchHandled stayed true, so every later drag was
+   * ignored until a reload, and jQuery UI still thought the mouse was down
+   * (the next tap started a stray drag). Release both, without a click.
+   * @param {Object} event The widget element's touchcancel event
+   */
+  mouseProto._touchCancel = function (event) {
+
+    // Ignore event if not handled
+    if (!touchHandled) {
+      return;
+    }
+
+    // Simulate the mouseup event
+    simulateMouseEvent(event, 'mouseup');
+
+    // Simulate the mouseout event
+    simulateMouseEvent(event, 'mouseout');
+
+    // Unset the flag to allow other widgets to inherit the touch event
+    touchHandled = false;
+  };
+
+  /**
    * A duck punch of the $.ui.mouse _mouseInit method to support touch events.
    * This method extends the widget with bound touch event handlers that
    * translate touch events to mouse events and pass them to the widget's
@@ -152,7 +177,8 @@
     self.element.bind({
       touchstart: $.proxy(self, '_touchStart'),
       touchmove: $.proxy(self, '_touchMove'),
-      touchend: $.proxy(self, '_touchEnd')
+      touchend: $.proxy(self, '_touchEnd'),
+      touchcancel: $.proxy(self, '_touchCancel')
     });
 
     // Call the original $.ui.mouse init method
@@ -170,7 +196,8 @@
     self.element.unbind({
       touchstart: $.proxy(self, '_touchStart'),
       touchmove: $.proxy(self, '_touchMove'),
-      touchend: $.proxy(self, '_touchEnd')
+      touchend: $.proxy(self, '_touchEnd'),
+      touchcancel: $.proxy(self, '_touchCancel')
     });
 
     // Call the original $.ui.mouse destroy method

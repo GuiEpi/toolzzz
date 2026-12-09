@@ -868,6 +868,17 @@ hr.o_calcSepar {
     max-width: none;
     left: 10px !important;
     right: 10px !important;
+    /* une boîte plus haute que l'écran défile à l'intérieur : sa croix reste
+     * en haut de l'écran (Boite.garderVisible), le bas reste atteignable */
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+  }
+  /* croix de fermeture : zone de toucher de 44px autour du dessin de 20px */
+  .o_close::before {
+    content: "";
+    position: absolute;
+    inset: -12px;
   }
   #o_boiteGuerre,
   .o_content[id^="o_boiteRang"],

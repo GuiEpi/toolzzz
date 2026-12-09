@@ -64,6 +64,7 @@ The `data_collection_permissions` declaration in the manifest depends on this. T
 The migration from MV2 to MV3 tightened CSP. Two non-obvious patches exist:
 
 - **`public/js/lib/jquery-datetimepicker_1.6.3.js`** replaces the library's original `eval(attrValue)` call with a local `__outiiil_safeParseAttr()` helper (JSON.parse with raw-string fallback). Any future update of this vendored lib must re-apply the patch.
+- **`public/js/lib/jquery-ui-touch-punch_0.2.3.js`** (not CSP-related) adds a `_touchCancel` handler bound to `touchcancel`. Upstream ignores it, so a touch cancelled by the browser left every drag dead until reload on phones (boxes could neither be moved nor reliably closed). Re-apply it on any update of this lib.
 - **`public/js/content.js`** uses `chrome.runtime.getURL` (not the MV2 `chrome.extension.getURL`) and reads `VERSION` dynamically from `chrome.runtime.getManifest().version` instead of hardcoding it.
 
 Firefox exposes `chrome.*` as an alias for `browser.*`, so `chrome.runtime.*` works on both targets without polyfill.
