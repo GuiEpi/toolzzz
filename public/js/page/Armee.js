@@ -4,6 +4,11 @@
  **********************************************************************/
 
 /**
+ * Fenêtre pendant laquelle un second replacement automatique est refusé (ms).
+ */
+const REPLACEMENT_AUTO_DELAI = 30000;
+
+/**
  * Classe de fonction pour la page /Armee.php.
  *
  * @class PageArmee
@@ -179,31 +184,55 @@ class PageArmee {
             monProfil.parametre["uniteAntisondeDome"].valeur,
           )
         )
-          this.lancerReplacement(() => this.placerAntisondeSuffisant(premiereUnite, nbUniteDispo));
+          this.lancerReplacement(
+            () => this.placerAntisondeSuffisant(premiereUnite, nbUniteDispo),
+            auto,
+          );
         else if (!auto)
           $.toast({ ...TOAST_INFO, text: "Votre armée est déjà placée correctement." });
       } else {
-        if (!this.estPlacePourAntiSonde(premiereUnite, 1, nbUniteDispo * 0.3))
-          this.lancerReplacement(() =>
-            this.placerAntisondeInsuffisant(premiereUnite, nbUniteDispo),
+        // même arrondi que placerAntisondeInsuffisant, sinon le dôme placé
+        // (ex. 5 unités : 2) dépassait la borne (1,5) et le replacement auto
+        // rechargeait la page sans fin
+        if (!this.estPlacePourAntiSonde(premiereUnite, 1, Math.round(nbUniteDispo * 0.3)))
+          this.lancerReplacement(
+            () => this.placerAntisondeInsuffisant(premiereUnite, nbUniteDispo),
+            auto,
           );
         else if (!auto)
           $.toast({ ...TOAST_INFO, text: "Votre armée est déjà placée correctement." });
       }
     } else if (!auto) $.toast({ ...TOAST_ERROR, text: "Aucune unité n'est transférable." });
+    // armée bien placée (ou essai refusé) : le prochain replacement auto repart de zéro
+    if (auto && !this._replacementEnCours) sessionStorage.removeItem("outiiil_replacementAuto");
     return this;
   }
   /**
    * Lance un replacement une seule fois par page : les transferts finissent
    * par recharger Armee.php, et un double clic (ou un clic pendant le
    * replacement automatique) déplaçait les troupes deux fois.
+   * En automatique, un seul essai par fenêtre de REPLACEMENT_AUTO_DELAI ms :
+   * si l'armée est encore mal placée au rechargement suivant (transfert
+   * refusé par le jeu…), on s'arrête au lieu de recharger la page en boucle.
    *
    * @private
    * @method lancerReplacement
    * @param {Function} placer
+   * @param {Boolean} auto
    */
-  lancerReplacement(placer) {
+  lancerReplacement(placer, auto = false) {
     if (this._replacementEnCours) return;
+    if (auto) {
+      let dernier = Number(sessionStorage.getItem("outiiil_replacementAuto"));
+      if (dernier && Date.now() - dernier < REPLACEMENT_AUTO_DELAI) {
+        $.toast({
+          ...TOAST_ERROR,
+          text: "Le replacement automatique de l'armée n'a pas abouti, replace-la à la main.",
+        });
+        return;
+      }
+      sessionStorage.setItem("outiiil_replacementAuto", Date.now());
+    }
     this._replacementEnCours = true;
     $("#o_replaceArmee").prop("disabled", true).text("Replacement…");
     placer();
@@ -235,11 +264,13 @@ class PageArmee {
         nbUniteTerrain + nbUniteDome
       ) {
         // si la premiere unite n'est pas dans les bornes on est mal place
+        // bornes basses arrondies comme le placement (Math.round d'un tirage
+        // entre 90 % et 100 %), qui peut tomber juste sous les 90 %
         if (
           this._armeeDome.unite[indUnite] > nbUniteDome ||
-          this._armeeDome.unite[indUnite] < nbUniteDome * 0.9 ||
+          this._armeeDome.unite[indUnite] < Math.round(nbUniteDome * 0.9) ||
           this._armeeTdc.unite[indUnite] > nbUniteTerrain ||
-          this._armeeTdc.unite[indUnite] < nbUniteTerrain * 0.9
+          this._armeeTdc.unite[indUnite] < Math.round(nbUniteTerrain * 0.9)
         )
           return false;
       }
